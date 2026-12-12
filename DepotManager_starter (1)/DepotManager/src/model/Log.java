@@ -1,9 +1,3 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package model;
 
 import java.io.FileOutputStream;
@@ -41,8 +35,11 @@ public final class Log {
      * @return the one and only Log instance
      */
     public static synchronized Log getInstance() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        if (instance == null) {
+            instance = new Log();
+        }
+
+        return instance;
     }
 
     /**
@@ -52,16 +49,21 @@ public final class Log {
      *
      * @param message the event to record
      */
-    public void logEvent(String message) {
-        // TODO: implement this method as described in the Javadoc above.
+    public synchronized void logEvent(String message) {
+        String timestamp = LocalDateTime.now().format(TIMESTAMP_FORMAT);
+
+        buffer.append("[")
+              .append(timestamp)
+              .append("] ")
+              .append(message == null ? "null" : message)
+              .append(System.lineSeparator());
     }
 
     /**
      * @return everything recorded in the log so far, as a single String
      */
-    public String getLogContents() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+    public synchronized String getLogContents() {
+        return buffer.toString();
     }
 
     /**
@@ -72,8 +74,18 @@ public final class Log {
      * @param filePath path of the file to write
      * @throws IOException if the file cannot be written
      */
-    public void writeToFile(String filePath) throws IOException {
-        // TODO: implement this method as described in the Javadoc above.
+    public synchronized void writeToFile(String filePath) throws IOException {
+        try (PrintWriter writer = new PrintWriter(
+                new OutputStreamWriter(
+                        new FileOutputStream(filePath),
+                        StandardCharsets.UTF_8))) {
+
+            writer.print(buffer.toString());
+
+            if (writer.checkError()) {
+                throw new IOException("An error occurred while writing the log file.");
+            }
+        }
     }
 
     /**
@@ -81,7 +93,7 @@ public final class Log {
      * so that each test starts from a known, empty log state, since the
      * Singleton instance is otherwise shared across the whole JVM.
      */
-    public void clear() {
-        // TODO: implement this method as described in the Javadoc above.
+    public synchronized void clear() {
+        buffer.setLength(0);
     }
 }
