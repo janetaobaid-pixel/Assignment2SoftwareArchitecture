@@ -1,5 +1,5 @@
 /*
- * complete every method and constructor marked TODO.
+ * Complete every method and constructor marked TODO.
  * Do NOT change the package, the class name, or any method or constructor
  * name, parameter list or return type. You may add private fields and
  * private helper methods.
@@ -12,18 +12,22 @@ package model;
  */
 public final class ProcessingResult {
 
-    private boolean success;
-    private String message;
-    private Customer customer;
-    private Parcel parcel;
-    private double fee;
+    private final boolean success;
+    private final String message;
+    private final Customer customer;
+    private final Parcel parcel;
+    private final double fee;
 
     /**
      * Private constructor: instances are created only through the static
      * factory methods success(...) and failure(...).
      */
     private ProcessingResult(boolean success, String message, Customer customer, Parcel parcel, double fee) {
-        // TODO: implement this constructor as described in the Javadoc above.
+        this.success = success;
+        this.message = message;
+        this.customer = customer;
+        this.parcel = parcel;
+        this.fee = fee;
     }
 
     /**
@@ -36,8 +40,10 @@ public final class ProcessingResult {
      * @return a result for which isSuccess() returns true
      */
     public static ProcessingResult success(Customer customer, Parcel parcel, double fee) {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        String parcelId = (parcel != null) ? parcel.getId() : "";
+        String customerName = (customer != null) ? customer.getName() : "";
+        String msg = "Parcel " + parcelId + " collected by " + customerName + ", fee £" + fee;
+        return new ProcessingResult(true, msg, customer, parcel, fee);
     }
 
     /**
@@ -48,48 +54,42 @@ public final class ProcessingResult {
      * @return a result for which isSuccess() returns false
      */
     public static ProcessingResult failure(String message) {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        return new ProcessingResult(false, message, null, null, 0.0);
     }
 
     /**
      * @return true if the customer was processed successfully
      */
     public boolean isSuccess() {
-        // TODO: implement this method as described in the Javadoc above.
-        return false; // placeholder so that the class compiles: replace it
+        return success;
     }
 
     /**
      * @return a description of the outcome
      */
     public String getMessage() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        return message;
     }
 
     /**
      * @return the customer processed, or null for a failed result
      */
     public Customer getCustomer() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        return customer;
     }
 
     /**
      * @return the parcel collected, or null for a failed result
      */
     public Parcel getParcel() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        return parcel;
     }
 
     /**
      * @return the fee charged, or 0.0 for a failed result
      */
     public double getFee() {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0.0; // placeholder so that the class compiles: replace it
+        return fee;
     }
 
     /**
@@ -97,7 +97,6 @@ public final class ProcessingResult {
      */
     @Override
     public String toString() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        return message;
     }
 }
