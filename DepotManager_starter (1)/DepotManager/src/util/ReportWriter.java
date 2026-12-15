@@ -50,6 +50,84 @@ public final class ReportWriter {
      * @throws IOException if the file cannot be written
      */
     public static void writeReport(String filePath, ParcelMap parcelMap) throws IOException {
-        // TODO: implement this method as described in the Javadoc above.
+
+        if (parcelMap == null) {
+            throw new IllegalArgumentException("ParcelMap must not be null.");
+        }
+
+        List<Parcel> parcels = parcelMap.getAllParcels();
+
+        int totalParcels = parcels.size();
+        int collectedCount = 0;
+        int uncollectedCount = 0;
+        double totalFees = 0.0;
+
+        Worker worker = new Worker("Report");
+
+        try (PrintWriter writer = new PrintWriter(
+                new OutputStreamWriter(
+                        new FileOutputStream(filePath),
+                        StandardCharsets.UTF_8))) {
+
+            writer.println("=== END OF DAY REPORT ===");
+            writer.println();
+
+            writer.println("COLLECTED PARCELS:");
+
+            boolean hasCollected = false;
+
+            for (Parcel parcel : parcels) {
+                if (parcel.isCollected()) {
+                    hasCollected = true;
+                    collectedCount++;
+
+                    double fee = worker.calculateFee(parcel);
+                    totalFees += fee;
+
+                    writer.printf("%s - £%.2f%n", parcel.getId(), fee);
+                }
+            }
+
+            if (!hasCollected) {
+                writer.println("(none)");
+            }
+
+            writer.println();
+            writer.println("UNCOLLECTED PARCELS:");
+
+            boolean hasUncollected = false;
+
+            for (Parcel parcel : parcels) {
+                if (!parcel.isCollected()) {
+                    hasUncollected = true;
+                    uncollectedCount++;
+
+                    writer.printf(
+                            "%s - Weight: %.2f, Dimensions: %.2f x %.2f x %.2f, Days in depot: %d%n",
+                            parcel.getId(),
+                            parcel.getWeight(),
+                            parcel.getLength(),
+                            parcel.getWidth(),
+                            parcel.getHeight(),
+                            parcel.getDaysInDepot()
+                    );
+                }
+            }
+
+            if (!hasUncollected) {
+                writer.println("(none)");
+            }
+
+            writer.println();
+            writer.println("SUMMARY:");
+            writer.println("Total parcels: " + totalParcels);
+            writer.println("Collected: " + collectedCount);
+            writer.println("Uncollected: " + uncollectedCount);
+            writer.printf("Total fees collected: £%.2f%n", totalFees);
+
+            if (writer.checkError()) {
+                throw new IOException("An error occurred while writing the report.");
+            }
+        }
     }
 }
