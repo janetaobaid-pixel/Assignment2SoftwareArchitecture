@@ -27,6 +27,35 @@ public class DepotManagerApp {
      * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
-        // TODO: implement this method as described in the Javadoc above.
+
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+
+                ParcelMap parcelMap = new ParcelMap();
+                CustomerQueue customerQueue = new CustomerQueue();
+                Worker worker = new Worker("Depot Worker");
+
+                DepotController controller =
+                        new DepotController(parcelMap, customerQueue, worker);
+
+                try {
+                    controller.loadParcelsFromFile("data/parcels.txt");
+                } catch (Exception e) {
+                    System.err.println(
+                            "Warning: Could not load parcels: " + e.getMessage());
+                }
+
+                try {
+                    controller.loadCustomersFromFile("data/customers.txt");
+                } catch (Exception e) {
+                    System.err.println(
+                            "Warning: Could not load customers: " + e.getMessage());
+                }
+
+                DepotManagerFrame frame = new DepotManagerFrame(controller);
+                frame.setVisible(true);
+            }
+        });
     }
 }
